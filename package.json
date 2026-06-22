@@ -1,0 +1,13 @@
+{
+  "name": "desktop-pet-demo",
+  "version": "0.1.0",
+  "description": "Quick Electron desktop pet demo for Linux",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron . --no-sandbox",
+    "check": "node --check src/main.js && node --check src/preload.js"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7"
+  }
+}
