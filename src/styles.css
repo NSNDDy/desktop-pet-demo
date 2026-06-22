@@ -12,8 +12,8 @@ html, body {
   position: fixed;
   width: 118px;
   height: 128px;
-  left: 180px;
-  top: 300px;
+  left: 7px;
+  top: 20px;
   pointer-events: auto;
   cursor: grab;
   transform-origin: center bottom;
@@ -98,10 +98,11 @@ html, body {
 
 .bubble {
   position: fixed;
-  left: 320px;
-  top: 220px;
-  width: 320px;
-  max-height: 360px;
+  box-sizing: border-box;
+  left: 134px;
+  top: 10px;
+  width: 288px;
+  max-height: 320px;
   padding: 14px;
   pointer-events: auto;
   background: rgba(17, 24, 39, .9);
@@ -113,7 +114,7 @@ html, body {
 }
 .hidden { display: none; }
 .bubble-title { font-weight: 800; margin-bottom: 10px; }
-.messages { max-height: 190px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+.messages { max-height: 150px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
 .msg { padding: 8px 10px; border-radius: 12px; font-size: 14px; line-height: 1.35; }
 .pet-msg { background: rgba(139,92,246,.35); align-self: flex-start; }
 .user-msg { background: rgba(16,185,129,.35); align-self: flex-end; }

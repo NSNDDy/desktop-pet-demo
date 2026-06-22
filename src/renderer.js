@@ -5,28 +5,32 @@ const input = document.getElementById('chatInput');
 const messages = document.getElementById('messages');
 const petNameEl = document.getElementById('petName');
 
+// Keep in sync with main.js. Used for horizontal walk bounds.
+const PET_W = 132;
+
+let screenW = 1920;
+
 const state = {
   name: localStorage.getItem('petName') || 'Mochi',
-  x: Number(localStorage.getItem('petX')) || 180,
-  y: Number(localStorage.getItem('petY')) || 300,
+  winX: Number(localStorage.getItem('petWinX')) || 240,
+  winY: Number(localStorage.getItem('petWinY')) || 320,
   vx: 0,
   mode: 'idle',
   dragging: false,
+  moved: false,
   bubbleOpen: false,
   lastActionAt: Date.now()
 };
 
 petNameEl.textContent = state.name;
 
-function setMouseInteractive(interactive) {
-  window.desktopPet?.setMouseEvents(!interactive);
+function moveWindow() {
+  window.desktopPet?.moveTo({ x: state.winX, y: state.winY });
 }
 
-function render() {
-  pet.style.left = `${state.x}px`;
-  pet.style.top = `${state.y}px`;
-  bubble.style.left = `${Math.min(state.x + 125, window.innerWidth - 340)}px`;
-  bubble.style.top = `${Math.max(20, state.y - 70)}px`;
+// The pet and bubble have fixed positions inside the window (set in CSS);
+// here we only update visual state.
+function renderPet() {
   pet.className = `pet ${state.mode}` + (state.vx < 0 ? ' flip' : '');
   pet.style.setProperty('--sleep-text-flip', state.vx < 0 ? -1 : 1);
   bubble.classList.toggle('hidden', !state.bubbleOpen);
@@ -34,14 +38,14 @@ function render() {
 
 function setMode(mode) {
   state.mode = mode;
-  render();
+  renderPet();
 }
 
 function chooseAction() {
   if (state.dragging || state.bubbleOpen) return;
   const r = Math.random();
   if (r < 0.55) {
-    state.vx = Math.random() < 0.5 ? -1.15 : 1.15;
+    state.vx = Math.random() < 0.5 ? -1.2 : 1.2;
     setMode('walking');
   } else if (r < 0.85) {
     state.vx = 0;
@@ -55,13 +59,14 @@ function chooseAction() {
 
 function tick() {
   if (!state.dragging && !state.bubbleOpen && state.mode === 'walking') {
-    state.x += state.vx;
-    const maxX = window.innerWidth - 130;
-    if (state.x < 8 || state.x > maxX) {
+    state.winX += state.vx;
+    const maxX = screenW - PET_W;
+    if (state.winX < 0 || state.winX > maxX) {
       state.vx *= -1;
-      state.x = Math.max(8, Math.min(maxX, state.x));
+      state.winX = Math.max(0, Math.min(maxX, state.winX));
+      renderPet();
     }
-    render();
+    moveWindow();
   }
   if (Date.now() - state.lastActionAt > 2200 + Math.random() * 3800) chooseAction();
   requestAnimationFrame(tick);
@@ -94,8 +99,8 @@ function reply(text) {
     return 'Hehe mình vui rồi nè. Nhìn mình nhảy nhẹ không?';
   }
   if (t.includes('lại đây') || t.includes('come here')) {
-    state.x = Math.max(40, window.innerWidth / 2 - 60);
-    state.y = Math.max(80, window.innerHeight / 2 - 60);
+    state.winX = Math.max(40, Math.round(screenW / 2 - PET_W / 2));
+    moveWindow();
     setMode('happy');
     return 'Mình chạy lại gần rồi nè.';
   }
@@ -110,39 +115,37 @@ function reply(text) {
   return 'Mình nghe rồi. Demo này chưa nối AI thật, nhưng luồng chat + pet overlay đang hoạt động.';
 }
 
-pet.addEventListener('mouseenter', () => setMouseInteractive(true));
-pet.addEventListener('mouseleave', () => { if (!state.dragging && !state.bubbleOpen) setMouseInteractive(false); });
-bubble.addEventListener('mouseenter', () => setMouseInteractive(true));
-bubble.addEventListener('mouseleave', () => { if (!state.dragging) setMouseInteractive(false); });
-
-pet.addEventListener('click', (event) => {
-  if (state.dragging) return;
-  state.bubbleOpen = !state.bubbleOpen;
-  setMouseInteractive(state.bubbleOpen);
-  if (state.bubbleOpen) setTimeout(() => input.focus(), 30);
-  render();
+pet.addEventListener('click', async (event) => {
   event.stopPropagation();
+  if (state.moved) { state.moved = false; return; } // it was a drag, not a click
+  state.bubbleOpen = !state.bubbleOpen;
+  const pos = await window.desktopPet?.setOpen(state.bubbleOpen);
+  if (pos) { state.winX = pos.x; state.winY = pos.y; }
+  renderPet();
+  if (state.bubbleOpen) setTimeout(() => input.focus(), 40);
 });
 
-let offsetX = 0;
-let offsetY = 0;
+let dragOffX = 0;
+let dragOffY = 0;
 pet.addEventListener('mousedown', (event) => {
   state.dragging = true;
-  offsetX = event.clientX - state.x;
-  offsetY = event.clientY - state.y;
+  state.moved = false;
+  dragOffX = event.screenX - state.winX;
+  dragOffY = event.screenY - state.winY;
   setMode('idle');
 });
 window.addEventListener('mousemove', (event) => {
   if (!state.dragging) return;
-  state.x = Math.max(8, Math.min(window.innerWidth - 130, event.clientX - offsetX));
-  state.y = Math.max(8, Math.min(window.innerHeight - 140, event.clientY - offsetY));
-  render();
+  state.moved = true;
+  state.winX = event.screenX - dragOffX;
+  state.winY = event.screenY - dragOffY;
+  moveWindow();
 });
 window.addEventListener('mouseup', () => {
   if (!state.dragging) return;
   state.dragging = false;
-  localStorage.setItem('petX', String(Math.round(state.x)));
-  localStorage.setItem('petY', String(Math.round(state.y)));
+  localStorage.setItem('petWinX', String(Math.round(state.winX)));
+  localStorage.setItem('petWinY', String(Math.round(state.winY)));
 });
 
 form.addEventListener('submit', (event) => {
@@ -154,15 +157,22 @@ form.addEventListener('submit', (event) => {
   setTimeout(() => addMsg(reply(text), 'pet'), 250);
 });
 
-window.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') {
+window.addEventListener('keydown', async (event) => {
+  if (event.key === 'Escape' && state.bubbleOpen) {
     state.bubbleOpen = false;
-    setMouseInteractive(false);
-    render();
+    const pos = await window.desktopPet?.setOpen(false);
+    if (pos) { state.winX = pos.x; state.winY = pos.y; }
+    renderPet();
   }
 });
 
-render();
-setMouseInteractive(false);
-chooseAction();
-tick();
+async function start() {
+  const size = await window.desktopPet?.getScreenSize();
+  if (size?.width) screenW = size.width;
+  renderPet();
+  moveWindow();
+  chooseAction();
+  tick();
+}
+
+start();

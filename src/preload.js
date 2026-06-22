@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('desktopPet', {
-  setMouseEvents: (ignore) => ipcRenderer.send('pet:set-mouse-events', ignore),
+  moveTo: (pos) => ipcRenderer.send('pet:move-to', pos),
+  setOpen: (open) => ipcRenderer.invoke('pet:set-open', open),
   getScreenSize: () => ipcRenderer.invoke('pet:get-screen-size')
 });
