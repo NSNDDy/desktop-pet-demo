@@ -5,10 +5,13 @@ const input = document.getElementById('chatInput');
 const messages = document.getElementById('messages');
 const petNameEl = document.getElementById('petName');
 
-// Keep in sync with main.js. Used for horizontal walk bounds.
+// Keep in sync with main.js. Used for local movement bounds.
 const PET_W = 132;
+const PET_H = 160;
+const DRAG_THRESHOLD = 6;
 
 let screenW = 1920;
+let screenH = 1080;
 
 const state = {
   name: localStorage.getItem('petName') || 'Mochi',
@@ -24,8 +27,12 @@ const state = {
 
 petNameEl.textContent = state.name;
 
-function moveWindow() {
-  window.desktopPet?.moveTo({ x: state.winX, y: state.winY });
+async function moveWindow() {
+  const pos = await window.desktopPet?.moveTo({ x: state.winX, y: state.winY });
+  if (pos) {
+    state.winX = pos.x;
+    state.winY = pos.y;
+  }
 }
 
 // The pet and bubble have fixed positions inside the window (set in CSS);
@@ -66,7 +73,7 @@ function tick() {
       state.winX = Math.max(0, Math.min(maxX, state.winX));
       renderPet();
     }
-    moveWindow();
+    void moveWindow();
   }
   if (Date.now() - state.lastActionAt > 2200 + Math.random() * 3800) chooseAction();
   requestAnimationFrame(tick);
@@ -136,10 +143,13 @@ pet.addEventListener('mousedown', (event) => {
 });
 window.addEventListener('mousemove', (event) => {
   if (!state.dragging) return;
+  const nextX = event.screenX - dragOffX;
+  const nextY = event.screenY - dragOffY;
+  if (Math.hypot(nextX - state.winX, nextY - state.winY) < DRAG_THRESHOLD && !state.moved) return;
   state.moved = true;
-  state.winX = event.screenX - dragOffX;
-  state.winY = event.screenY - dragOffY;
-  moveWindow();
+  state.winX = Math.max(0, Math.min(screenW - PET_W, nextX));
+  state.winY = Math.max(0, Math.min(screenH - PET_H, nextY));
+  void moveWindow();
 });
 window.addEventListener('mouseup', () => {
   if (!state.dragging) return;
@@ -169,8 +179,11 @@ window.addEventListener('keydown', async (event) => {
 async function start() {
   const size = await window.desktopPet?.getScreenSize();
   if (size?.width) screenW = size.width;
+  if (size?.height) screenH = size.height;
+  state.winX = Math.max(0, Math.min(screenW - PET_W, state.winX));
+  state.winY = Math.max(0, Math.min(screenH - PET_H, state.winY));
   renderPet();
-  moveWindow();
+  void moveWindow();
   chooseAction();
   tick();
 }

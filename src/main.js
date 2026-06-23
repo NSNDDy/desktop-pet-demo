@@ -54,12 +54,14 @@ function createWindow() {
   win.loadFile(path.join(__dirname, 'index.html'));
 }
 
-// Move the whole window — used for both walking and dragging.
-ipcMain.on('pet:move-to', (_event, pos) => {
-  if (!win || win.isDestroyed() || !pos) return;
+// Move the whole window — used for both walking and dragging. Returns the
+// clamped top-left so the renderer does not drift out of sync at screen edges.
+ipcMain.handle('pet:move-to', (_event, pos) => {
+  if (!win || win.isDestroyed() || !pos) return null;
   const b = win.getBounds();
   const p = clampToScreen(pos.x, pos.y, b.width, b.height);
   win.setPosition(p.x, p.y);
+  return p;
 });
 
 // Grow/shrink the window when the chat bubble opens/closes. Returns the
