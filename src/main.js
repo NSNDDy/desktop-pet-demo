@@ -8,7 +8,7 @@ const path = require('path');
 const PET_W = 132;
 const PET_H = 160;
 const OPEN_W = 430;
-const OPEN_H = 340;
+const OPEN_H = 430;
 
 let win;
 

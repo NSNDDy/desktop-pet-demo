@@ -6,6 +6,8 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div id="mood" class="mood" aria-hidden="true">🙂</div>
+
   <div id="pet" class="pet idle" aria-label="desktop pet">
     <div class="ears"><span></span><span></span></div>
     <div class="face">
@@ -18,15 +20,28 @@
   </div>
 
   <div id="bubble" class="bubble hidden">
-    <div class="bubble-title"><span id="petName">Mochi</span> 🤖</div>
-    <div id="messages" class="messages">
-      <div class="msg pet-msg">Chào Duy, mình đang sống trên desktop nè. Click mình rồi thử chat nha.</div>
+    <div class="bubble-title"><span id="petName">Mochi</span> <span id="moodFace">🙂</span></div>
+
+    <div class="needs">
+      <div class="need"><span class="need-ico">🍖</span><div class="bar"><i id="barFood"></i></div></div>
+      <div class="need"><span class="need-ico">🎮</span><div class="bar"><i id="barFun"></i></div></div>
+      <div class="need"><span class="need-ico">⚡</span><div class="bar"><i id="barEnergy"></i></div></div>
     </div>
+
+    <div id="messages" class="messages">
+      <div class="msg pet-msg">Chào Duy, mình đang sống trên desktop nè. Nhớ cho mình ăn và chơi với mình nha!</div>
+    </div>
+
+    <div class="actions">
+      <button type="button" data-care="food">🍖 Cho ăn</button>
+      <button type="button" data-care="fun">🎮 Chơi</button>
+      <button type="button" data-care="sleep">💤 Ngủ</button>
+    </div>
+
     <form id="chatForm" class="chat-form">
       <input id="chatInput" placeholder="Nhắn với pet..." autocomplete="off" />
       <button type="submit">Gửi</button>
     </form>
-    <div class="hints">Thử: “đổi tên thành Miu”, “ngủ đi”, “vui lên”, “lại đây”.</div>
   </div>
 
   <script src="renderer.js"></script>

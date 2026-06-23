@@ -76,6 +76,24 @@ html, body {
   border-radius: 0 0 16px 16px;
 }
 .pet.sleeping .eye { height: 3px; top: 35px; border-radius: 10px; }
+
+/* Mood-driven expressions (overlaid on top of the activity mode) */
+.pet.m-tired .eye { height: 7px; top: 33px; }
+.pet.m-hungry .mouth { width: 16px; height: 12px; border: 3px solid #111827; border-top: 0; border-radius: 0 0 50% 50%; }
+.pet.m-sad .eye { top: 31px; }
+.pet.m-sad .mouth { top: 54px; border-bottom: 0; border-top: 3px solid #111827; border-radius: 16px 16px 0 0; }
+.pet.m-happy .mouth { width: 18px; height: 10px; }
+
+.mood {
+  position: fixed;
+  left: 96px;
+  top: 0;
+  font-size: 20px;
+  line-height: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.35));
+  z-index: 5;
+}
 .pet.sleeping .mouth::after {
   content: "Zzz";
   position: absolute;
@@ -114,7 +132,21 @@ html, body {
 }
 .hidden { display: none; }
 .bubble-title { font-weight: 800; margin-bottom: 10px; }
-.messages { max-height: 150px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
+
+.needs { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.need { display: flex; align-items: center; gap: 8px; }
+.need-ico { width: 18px; text-align: center; font-size: 13px; }
+.bar { flex: 1; height: 9px; background: rgba(255,255,255,.12); border-radius: 6px; overflow: hidden; }
+.bar > i { display: block; height: 100%; width: 80%; border-radius: 6px; background: #34d399; transition: width .3s ease, background .3s ease; }
+.bar > i.mid { background: #fbbf24; }
+.bar > i.low { background: #f87171; }
+
+.actions { display: flex; gap: 6px; margin-top: 10px; }
+.actions button { flex: 1; border: 0; border-radius: 10px; padding: 8px 4px; font-size: 12px; font-weight: 700; cursor: pointer; background: rgba(255,255,255,.14); color: #f9fafb; }
+.actions button:hover { background: rgba(255,255,255,.26); }
+.actions button:active { transform: translateY(1px); }
+
+.messages { max-height: 130px; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
 .msg { padding: 8px 10px; border-radius: 12px; font-size: 14px; line-height: 1.35; }
 .pet-msg { background: rgba(139,92,246,.35); align-self: flex-start; }
 .user-msg { background: rgba(16,185,129,.35); align-self: flex-end; }
